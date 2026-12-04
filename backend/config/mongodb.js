@@ -5,7 +5,8 @@ async function connectDB() {
     await mongoose.connect(process.env.MONGODB_URL);
     console.log("Successfully connected to MongoDB");
   } catch (error) {
-    console.log(error);
+    console.error("MongoDB connection failed:", error.message);
+    throw error;
   }
 }
 

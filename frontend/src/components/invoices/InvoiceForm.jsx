@@ -7,8 +7,8 @@ export default function InvoiceForm({ onSubmit, loading, onCancel }) {
   const [customers, setCustomers] = useState([]);
   const [products, setProducts] = useState([]);
   const [optionsLoading, setOptionsLoading] = useState(true);
-
   const [customer, setCustomer] = useState("");
+  const [status, setStatus] = useState("Pending");
   const [items, setItems] = useState([{ product: "", quantity: 1 }]);
 
   useEffect(() => {
@@ -57,6 +57,7 @@ export default function InvoiceForm({ onSubmit, loading, onCancel }) {
 
     onSubmit({
       customer,
+      status,
       items: items.map((item) => ({
         product: item.product,
         quantity: Number(item.quantity),
@@ -86,6 +87,19 @@ export default function InvoiceForm({ onSubmit, loading, onCancel }) {
               {item.name}
             </option>
           ))}
+        </select>
+      </div>
+
+      {/* Payment Status */}
+      <div>
+        <label className="mb-1 block text-sm font-medium">Payment Status</label>
+        <select
+          value={status}
+          onChange={(e) => setStatus(e.target.value)}
+          className={inputClass}
+        >
+          <option value="Pending">Pending</option>
+          <option value="Paid">Paid</option>
         </select>
       </div>
 

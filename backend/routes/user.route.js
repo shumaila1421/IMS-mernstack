@@ -12,6 +12,7 @@ const {
 const authMiddleware = require("../middleware/auth.middleware");
 const allowRoles = require("../middleware/role.middleware");
 
+const validateObjectId = require("../middleware/validateObjectId.middleware");
 const router = express.Router();
 
 router.post("/register", register);
@@ -30,6 +31,7 @@ router.post("/users", authMiddleware, allowRoles("admin"), createUser);
 router.patch(
   "/users/:id/role",
   authMiddleware,
+  validateObjectId(),
   allowRoles("admin"),
   updateUserRole,
 );

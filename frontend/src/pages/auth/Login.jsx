@@ -20,7 +20,6 @@ export default function Login() {
 
       const res = await userLogin(data);
 
-      // token + user save karna aur state set karna ab context ka kaam hai
       login(res.user, res.token);
 
       toast.success("Login successful!", {

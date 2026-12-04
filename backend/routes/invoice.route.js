@@ -1,4 +1,5 @@
 const express = require("express");
+const validateObjectId = require("../middleware/validateObjectId.middleware");
 const router = express.Router();
 
 const {
@@ -12,11 +13,12 @@ const allowRoles = require("../middleware/role.middleware");
 
 router.get("/", authMiddleware, getInvoices);
 router.post("/", authMiddleware, createInvoice);
-router.get("/:id", authMiddleware, getSingleInvoice);
+router.get("/:id", authMiddleware, validateObjectId(), getSingleInvoice);
 
 router.patch(
   "/:id/status",
   authMiddleware,
+  validateObjectId(),
   allowRoles("admin", "manager"),
   updateInvoiceStatus,
 );
