@@ -6,6 +6,10 @@ import {
   updateInvoiceStatus,
 } from "../../services/invoice.service";
 import useFetch from "../../hooks/useFetch";
+import useListControls from "../../hooks/useListControls";
+import SearchFilterBar from "../../components/ui/SearchFilterBar";
+import Pagination from "../../components/ui/Pagination";
+import EmptyState from "../../components/ui/EmptyState";
 import { INVOICE_STATUS } from "../../lib/constants";
 import InvoiceTable from "../../components/invoices/InvoiceTable";
 import InvoiceViewModal from "../../components/invoices/InvoiceViewModal";
@@ -26,6 +30,17 @@ export default function Invoice() {
   } = useFetch(getInvoices, {
     key: "invoices",
     errorMessage: "Invoices couldn't load",
+  });
+
+  const list = useListControls(invoices, {
+    searchFields: (invoice) => [
+      invoice.invoiceNumber,
+      invoice.customer?.name || invoice.customerName,
+      invoice.createdBy?.name,
+    ],
+    filterFns: {
+      status: (invoice, value) => invoice.status === value,
+    },
   });
 
   const [showAdd, setShowAdd] = useState(false);
@@ -93,13 +108,51 @@ export default function Invoice() {
         onAction={() => setShowAdd(true)}
       />
 
-      <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white">
-        <InvoiceTable
-          invoices={invoices}
-          showCreatedBy={canManage}
-          onView={(invoice) => setSelectedInvoice(invoice)}
+      <SearchFilterBar
+        search={list.search}
+        onSearchChange={list.setSearch}
+        placeholder="Search by invoice number, customer or creator"
+        showClear={list.hasActiveControls}
+        onClear={list.resetControls}
+        filters={[
+          {
+            name: "status",
+            value: list.filters.status,
+            onChange: (value) => list.setFilter("status", value),
+            allLabel: "All Status",
+            options: Object.values(INVOICE_STATUS).map((status) => ({
+              value: status,
+              label: status,
+            })),
+          },
+        ]}
+      />
+
+      {invoices.length > 0 && list.totalItems === 0 ? (
+        <EmptyState
+          title="No matching invoices"
+          text="Try a different search or status."
+          actionText="Clear filters"
+          onAction={list.resetControls}
         />
-      </div>
+      ) : (
+        <>
+          <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white">
+            <InvoiceTable
+              invoices={list.pageItems}
+              showCreatedBy={canManage}
+              onView={(invoice) => setSelectedInvoice(invoice)}
+            />
+          </div>
+
+          <Pagination
+            page={list.page}
+            pageSize={list.pageSize}
+            totalItems={list.totalItems}
+            onPageChange={list.setPage}
+          />
+        </>
+      )}
 
       {showAdd && (
         <AddInvoiceModal

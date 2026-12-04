@@ -7,6 +7,10 @@ import {
   deleteSupplier,
 } from "../../services/supplier.service";
 import useFetch from "../../hooks/useFetch";
+import useListControls from "../../hooks/useListControls";
+import SearchFilterBar from "../../components/ui/SearchFilterBar";
+import Pagination from "../../components/ui/Pagination";
+import EmptyState from "../../components/ui/EmptyState";
 import { sortByName } from "../../lib/helpers";
 import SuppliersTable from "../../components/suppliers/SupplierTable";
 import SupplierForm from "../../components/suppliers/SupplierForm";
@@ -26,6 +30,15 @@ export default function Suppliers() {
   } = useFetch(getSuppliers, {
     key: "suppliers",
     errorMessage: "Suppliers couldn't load",
+  });
+
+  const list = useListControls(suppliers, {
+    searchFields: (supplier) => [
+      supplier.name,
+      supplier.phone,
+      supplier.email,
+      supplier.address,
+    ],
   });
 
   const [formOpen, setFormOpen] = useState(false);
@@ -118,13 +131,39 @@ export default function Suppliers() {
         onAction={openAddForm}
       />
 
-      <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white">
-        <SuppliersTable
-          suppliers={suppliers}
-          onEdit={openEditForm}
-          onDelete={(supplier) => setSupplierToDelete(supplier)}
+      <SearchFilterBar
+        search={list.search}
+        onSearchChange={list.setSearch}
+        placeholder="Search by name, phone, email or address"
+        showClear={list.hasActiveControls}
+        onClear={list.resetControls}
+      />
+
+      {suppliers.length > 0 && list.totalItems === 0 ? (
+        <EmptyState
+          title="No matching suppliers"
+          text="Try a different search."
+          actionText="Clear search"
+          onAction={list.resetControls}
         />
-      </div>
+      ) : (
+        <>
+          <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white">
+            <SuppliersTable
+              suppliers={list.pageItems}
+              onEdit={openEditForm}
+              onDelete={(supplier) => setSupplierToDelete(supplier)}
+            />
+          </div>
+
+          <Pagination
+            page={list.page}
+            pageSize={list.pageSize}
+            totalItems={list.totalItems}
+            onPageChange={list.setPage}
+          />
+        </>
+      )}
 
       {formOpen && (
         <Modal

@@ -7,6 +7,11 @@ import {
   deleteProduct,
 } from "../../services/product.service";
 import useFetch from "../../hooks/useFetch";
+import useListControls from "../../hooks/useListControls";
+import SearchFilterBar from "../../components/ui/SearchFilterBar";
+import Pagination from "../../components/ui/Pagination";
+import EmptyState from "../../components/ui/EmptyState";
+import { stockStatus, uniqueOptions } from "../../lib/helpers";
 import ProductsTable from "../../components/products/ProductsTable";
 import ProductForm from "../../components/products/ProductForm";
 import AddProductModal from "../../components/products/AddProductModal";
@@ -27,6 +32,19 @@ export default function Product() {
   } = useFetch(getProducts, {
     key: "products",
     errorMessage: "Products couldn't load",
+  });
+
+  const list = useListControls(products, {
+    searchFields: (product) => [
+      product.name,
+      product.sku,
+      product.category?.name,
+      product.supplier?.name,
+    ],
+    filterFns: {
+      category: (product, value) => product.category?._id === value,
+      stock: (product, value) => stockStatus(product.quantity) === value,
+    },
   });
 
   const [showAdd, setShowAdd] = useState(false);
@@ -102,18 +120,64 @@ export default function Product() {
         onAction={() => setShowAdd(true)}
       />
 
-      <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white">
-        <ProductsTable
-          products={products}
-          canManage={canManage}
-          onEdit={(product) => setEditingProduct(product)}
-          onDelete={(productId) =>
-            setProductToDelete(
-              products.find((product) => product._id === productId),
-            )
-          }
+      <SearchFilterBar
+        search={list.search}
+        onSearchChange={list.setSearch}
+        placeholder="Search by name, SKU, category or supplier"
+        showClear={list.hasActiveControls}
+        onClear={list.resetControls}
+        filters={[
+          {
+            name: "category",
+            value: list.filters.category,
+            onChange: (value) => list.setFilter("category", value),
+            allLabel: "All Categories",
+            options: uniqueOptions(products.map((p) => p.category)),
+          },
+          {
+            name: "stock",
+            value: list.filters.stock,
+            onChange: (value) => list.setFilter("stock", value),
+            allLabel: "All Stock",
+            options: [
+              { value: "in", label: "In stock" },
+              { value: "low", label: "Low stock" },
+              { value: "out", label: "Out of stock" },
+            ],
+          },
+        ]}
+      />
+
+      {products.length > 0 && list.totalItems === 0 ? (
+        <EmptyState
+          title="No matching products"
+          text="Try a different search or filter."
+          actionText="Clear filters"
+          onAction={list.resetControls}
         />
-      </div>
+      ) : (
+        <>
+          <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white">
+            <ProductsTable
+              products={list.pageItems}
+              canManage={canManage}
+              onEdit={(product) => setEditingProduct(product)}
+              onDelete={(productId) =>
+                setProductToDelete(
+                  products.find((product) => product._id === productId),
+                )
+              }
+            />
+          </div>
+
+          <Pagination
+            page={list.page}
+            pageSize={list.pageSize}
+            totalItems={list.totalItems}
+            onPageChange={list.setPage}
+          />
+        </>
+      )}
 
       {showAdd && (
         <AddProductModal

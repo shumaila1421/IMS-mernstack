@@ -7,6 +7,10 @@ import {
   deleteCategory,
 } from "../../services/category.service";
 import useFetch from "../../hooks/useFetch";
+import useListControls from "../../hooks/useListControls";
+import SearchFilterBar from "../../components/ui/SearchFilterBar";
+import Pagination from "../../components/ui/Pagination";
+import EmptyState from "../../components/ui/EmptyState";
 import { sortByName } from "../../lib/helpers";
 import CategoriesTable from "../../components/categories/CategoriesTable";
 import CategoryForm from "../../components/categories/CategoryForm";
@@ -26,6 +30,10 @@ export default function Categories() {
   } = useFetch(getCategories, {
     key: "categories",
     errorMessage: "Categories couldn't load",
+  });
+
+  const list = useListControls(categories, {
+    searchFields: (category) => [category.name, category.description],
   });
 
   const [formOpen, setFormOpen] = useState(false);
@@ -118,13 +126,39 @@ export default function Categories() {
         onAction={openAddForm}
       />
 
-      <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white">
-        <CategoriesTable
-          categories={categories}
-          onEdit={openEditForm}
-          onDelete={(category) => setCategoryToDelete(category)}
+      <SearchFilterBar
+        search={list.search}
+        onSearchChange={list.setSearch}
+        placeholder="Search by name or description"
+        showClear={list.hasActiveControls}
+        onClear={list.resetControls}
+      />
+
+      {categories.length > 0 && list.totalItems === 0 ? (
+        <EmptyState
+          title="No matching categories"
+          text="Try a different search."
+          actionText="Clear search"
+          onAction={list.resetControls}
         />
-      </div>
+      ) : (
+        <>
+          <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white">
+            <CategoriesTable
+              categories={list.pageItems}
+              onEdit={openEditForm}
+              onDelete={(category) => setCategoryToDelete(category)}
+            />
+          </div>
+
+          <Pagination
+            page={list.page}
+            pageSize={list.pageSize}
+            totalItems={list.totalItems}
+            onPageChange={list.setPage}
+          />
+        </>
+      )}
 
       {formOpen && (
         <Modal

@@ -1,5 +1,11 @@
 import { Pencil, Trash2 } from "lucide-react";
 import { formatCurrency } from "../../lib/formatters";
+import { stockStatus } from "../../lib/helpers";
+
+const STOCK_BADGES = {
+  out: { text: "Out of stock", style: "bg-red-100 text-red-700" },
+  low: { text: "Low", style: "bg-amber-100 text-amber-700" },
+};
 
 export default function ProductsTable({
   products,
@@ -53,7 +59,16 @@ export default function ProductsTable({
 
               <td className="px-6 py-4">{formatCurrency(product.price)}</td>
 
-              <td className="px-6 py-4">{product.quantity}</td>
+              <td className="px-6 py-4">
+                {product.quantity}
+                {STOCK_BADGES[stockStatus(product.quantity)] && (
+                  <span
+                    className={`ml-2 rounded-full px-2 py-0.5 text-xs font-medium ${STOCK_BADGES[stockStatus(product.quantity)].style}`}
+                  >
+                    {STOCK_BADGES[stockStatus(product.quantity)].text}
+                  </span>
+                )}
+              </td>
               {canManage && (
                 <td className="px-6 py-4">
                   <div className="flex items-center gap-3">

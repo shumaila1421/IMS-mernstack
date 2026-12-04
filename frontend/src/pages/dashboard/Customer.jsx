@@ -7,6 +7,10 @@ import {
   deleteCustomer,
 } from "../../services/customer.service";
 import useFetch from "../../hooks/useFetch";
+import useListControls from "../../hooks/useListControls";
+import SearchFilterBar from "../../components/ui/SearchFilterBar";
+import Pagination from "../../components/ui/Pagination";
+import EmptyState from "../../components/ui/EmptyState";
 import CustomersTable from "../../components/customers/CustomersTable";
 import CustomerForm from "../../components/customers/CustomerForm";
 import AddCustomerModal from "../../components/customers/AddCustomerModal";
@@ -27,6 +31,15 @@ export default function Customer() {
   } = useFetch(getCustomers, {
     key: "customers",
     errorMessage: "Customers couldn't load",
+  });
+
+  const list = useListControls(customers, {
+    searchFields: (customer) => [
+      customer.name,
+      customer.email,
+      customer.phone,
+      customer.address,
+    ],
   });
 
   const [showAdd, setShowAdd] = useState(false);
@@ -101,18 +114,44 @@ export default function Customer() {
         onAction={() => setShowAdd(true)}
       />
 
-      <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white">
-        <CustomersTable
-          customers={customers}
-          canManage={canManage}
-          onEdit={(customer) => setEditingCustomer(customer)}
-          onDelete={(customerId) =>
-            setCustomerToDelete(
-              customers.find((customer) => customer._id === customerId),
-            )
-          }
+      <SearchFilterBar
+        search={list.search}
+        onSearchChange={list.setSearch}
+        placeholder="Search by name, email, phone or address"
+        showClear={list.hasActiveControls}
+        onClear={list.resetControls}
+      />
+
+      {customers.length > 0 && list.totalItems === 0 ? (
+        <EmptyState
+          title="No matching customers"
+          text="Try a different search."
+          actionText="Clear search"
+          onAction={list.resetControls}
         />
-      </div>
+      ) : (
+        <>
+          <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white">
+            <CustomersTable
+              customers={list.pageItems}
+              canManage={canManage}
+              onEdit={(customer) => setEditingCustomer(customer)}
+              onDelete={(customerId) =>
+                setCustomerToDelete(
+                  customers.find((customer) => customer._id === customerId),
+                )
+              }
+            />
+          </div>
+
+          <Pagination
+            page={list.page}
+            pageSize={list.pageSize}
+            totalItems={list.totalItems}
+            onPageChange={list.setPage}
+          />
+        </>
+      )}
 
       {showAdd && (
         <AddCustomerModal

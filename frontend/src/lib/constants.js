@@ -22,6 +22,13 @@ export const ROLE_BADGE_STYLES = {
   staff: "bg-gray-100 text-gray-700",
 };
 
+// Har list page par ek page mein kitni rows dikhani hain
+export const PAGE_SIZE = 10;
+
+// Is se kam ya barabar quantity "low stock" hai. Ye backend ke dashboard
+// controller ki LOW_STOCK_LIMIT (5) se mel khana chahiye.
+export const LOW_STOCK_LIMIT = 5;
+
 export const INVOICE_STATUS = {
   PENDING: "Pending",
   PAID: "Paid",
