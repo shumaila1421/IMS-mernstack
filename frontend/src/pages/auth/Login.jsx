@@ -89,10 +89,6 @@ export default function Login() {
             Create Account
           </Link>
         </p>
-
-        <p className="mt-6 border-t border-slate-100 pt-4 text-center text-xs text-slate-400">
-          Inventory Management System
-        </p>
       </div>
     </div>
   );
