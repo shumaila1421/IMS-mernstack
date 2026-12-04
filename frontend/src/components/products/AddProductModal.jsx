@@ -1,16 +1,14 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { createProduct } from "../../services/product.service";
 import ProductForm from "./ProductForm";
+import Modal from "../ui/Modal";
 
-export default function AddProductModal() {
-  const navigate = useNavigate();
+// Ab ye alag route nahi, Product page ke andar khulne wala modal hai.
+// onClose  -> modal band karo
+// onCreated -> product ban gaya, page list dobara le aaye
+export default function AddProductModal({ onClose, onCreated }) {
   const [loading, setLoading] = useState(false);
-
-  function handleClose() {
-    navigate("/dashboard/products");
-  }
 
   async function handleSubmit(product) {
     try {
@@ -19,7 +17,7 @@ export default function AddProductModal() {
       await createProduct(product);
 
       toast.success("Product added successfully!");
-      navigate("/dashboard/products");
+      onCreated();
     } catch (error) {
       toast.error(error.response?.data?.message || "Failed to add product");
     } finally {
@@ -28,26 +26,12 @@ export default function AddProductModal() {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
-      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl bg-white p-6 shadow-xl">
-        <div className="mb-6 flex items-center justify-between">
-          <h2 className="text-xl font-semibold">Add Product</h2>
-
-          <button
-            type="button"
-            onClick={handleClose}
-            className="text-2xl text-gray-500 hover:text-gray-800"
-          >
-            &times;
-          </button>
-        </div>
-
-        <ProductForm
-          onSubmit={handleSubmit}
-          loading={loading}
-          onCancel={handleClose}
-        />
-      </div>
-    </div>
+    <Modal title="Add Product" onClose={onClose}>
+      <ProductForm
+        onSubmit={handleSubmit}
+        loading={loading}
+        onCancel={onClose}
+      />
+    </Modal>
   );
 }

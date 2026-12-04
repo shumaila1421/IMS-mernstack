@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import toast from "react-hot-toast";
 import {
   getCategories,
@@ -6,40 +6,33 @@ import {
   updateCategory,
   deleteCategory,
 } from "../../services/category.service";
+import useFetch from "../../hooks/useFetch";
+import { sortByName } from "../../lib/helpers";
 import CategoriesTable from "../../components/categories/CategoriesTable";
 import CategoryForm from "../../components/categories/CategoryForm";
 import ConfirmModal from "../../components/ui/ConfirmModal";
 import BackToDashboard from "../../components/ui/BackToDashboard";
-
-function sortByName(list) {
-  return [...list].sort((a, b) => a.name.localeCompare(b.name));
-}
+import Modal from "../../components/ui/Modal";
+import Loading from "../../components/ui/Loading";
+import ErrorMessage from "../../components/ui/ErrorMessage";
+import PageHeader from "../../components/ui/PageHeader";
 
 export default function Categories() {
-  const [categories, setCategories] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const {
+    data: categories,
+    setData: setCategories,
+    loading,
+    error,
+  } = useFetch(getCategories, {
+    key: "categories",
+    errorMessage: "Categories couldn't load",
+  });
 
   const [formOpen, setFormOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState(null);
   const [saving, setSaving] = useState(false);
 
   const [categoryToDelete, setCategoryToDelete] = useState(null);
-
-  useEffect(() => {
-    async function fetchCategories() {
-      try {
-        const res = await getCategories();
-        setCategories(res.categories);
-      } catch (error) {
-        setError(error.response?.data?.message || "Categories couldn't load");
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    fetchCategories();
-  }, []);
 
   function openAddForm() {
     setEditingCategory(null);
@@ -108,27 +101,22 @@ export default function Categories() {
   }
 
   if (loading) {
-    return <p>Loading categories...</p>;
+    return <Loading text="Loading categories..." />;
   }
 
   if (error) {
-    return <p>{error}</p>;
+    return <ErrorMessage message={error} />;
   }
 
   return (
     <div className="p-6">
       <BackToDashboard />
 
-      <div className="mb-6 flex items-center justify-between">
-        <h2 className="text-2xl font-semibold">Categories</h2>
-
-        <button
-          onClick={openAddForm}
-          className="rounded-lg bg-green-700 px-4 py-2 text-white hover:bg-green-800"
-        >
-          Add Category
-        </button>
-      </div>
+      <PageHeader
+        title="Categories"
+        actionText="Add Category"
+        onAction={openAddForm}
+      />
 
       <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white">
         <CategoriesTable
@@ -139,32 +127,19 @@ export default function Categories() {
       </div>
 
       {formOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
-          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl bg-white p-6 shadow-xl">
-            <div className="mb-6 flex items-center justify-between">
-              <h2 className="text-xl font-semibold">
-                {editingCategory ? "Edit Category" : "Add Category"}
-              </h2>
-
-              <button
-                type="button"
-                onClick={closeForm}
-                className="text-2xl text-gray-500 hover:text-gray-800"
-              >
-                &times;
-              </button>
-            </div>
-
-            <CategoryForm
-              key={editingCategory?._id || "new"}
-              initialData={editingCategory}
-              isEditing={Boolean(editingCategory)}
-              onSubmit={handleSave}
-              loading={saving}
-              onCancel={closeForm}
-            />
-          </div>
-        </div>
+        <Modal
+          title={editingCategory ? "Edit Category" : "Add Category"}
+          onClose={closeForm}
+        >
+          <CategoryForm
+            key={editingCategory?._id || "new"}
+            initialData={editingCategory}
+            isEditing={Boolean(editingCategory)}
+            onSubmit={handleSave}
+            loading={saving}
+            onCancel={closeForm}
+          />
+        </Modal>
       )}
 
       <ConfirmModal

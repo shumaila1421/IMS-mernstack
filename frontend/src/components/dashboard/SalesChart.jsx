@@ -7,6 +7,7 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
+import { formatCurrency } from "../../lib/formatters";
 
 function compact(amount) {
   if (amount >= 1000000) return (amount / 1000000).toFixed(1) + "M";
@@ -34,7 +35,7 @@ export default function SalesChart({ days }) {
       <h2 className="text-lg font-bold text-slate-900">Sales (Last 7 Days)</h2>
 
       <p className="mt-1 text-sm text-slate-500">
-        Total: PKR {weekTotal.toLocaleString("en-PK")}
+        Total: {formatCurrency(weekTotal)}
       </p>
 
       <div className="mt-6 h-64">
@@ -66,10 +67,7 @@ export default function SalesChart({ days }) {
 
             <Tooltip
               cursor={{ fill: "#f1f5f9" }}
-              formatter={(value) => [
-                `PKR ${Number(value).toLocaleString("en-PK")}`,
-                "Sales",
-              ]}
+              formatter={(value) => [formatCurrency(value), "Sales"]}
             />
 
             <Bar dataKey="total" fill="#047857" radius={[6, 6, 0, 0]} />

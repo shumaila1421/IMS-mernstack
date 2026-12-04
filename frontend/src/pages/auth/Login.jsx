@@ -11,7 +11,7 @@ export default function Login() {
   const { handleSubmit, register } = useForm();
   const navigate = useNavigate();
 
-  const { user, setUser } = useContext(UserStore);
+  const { login } = useContext(UserStore);
   const [loading, setLoading] = useState(false);
 
   async function handleData(data) {
@@ -20,11 +20,8 @@ export default function Login() {
 
       const res = await userLogin(data);
 
-      setUser(res.user);
-      console.log("Logged-in user:", res.user);
-      localStorage.setItem("user", JSON.stringify(res.user));
-
-      localStorage.setItem("token", res.token);
+      // token + user save karna aur state set karna ab context ka kaam hai
+      login(res.user, res.token);
 
       toast.success("Login successful!", {
         duration: 1000,

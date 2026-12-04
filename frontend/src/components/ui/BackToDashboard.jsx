@@ -1,8 +1,16 @@
+import { useContext } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
+import { UserStore } from "../../context/UserContext";
 
 export default function BackToDashboard() {
   const navigate = useNavigate();
+  const { user } = useContext(UserStore);
+
+  // Staff ke paas Overview page nahi hota, is liye unhein ye button nahi dikhta
+  if (user?.role === "staff") {
+    return null;
+  }
 
   return (
     <button

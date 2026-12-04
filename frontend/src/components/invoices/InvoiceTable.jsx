@@ -1,3 +1,6 @@
+import { formatCurrency, formatDate } from "../../lib/formatters";
+import StatusBadge from "../ui/StatusBadge";
+
 export default function InvoiceTable({ invoices, onView, showCreatedBy }) {
   return (
     <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white">
@@ -49,25 +52,15 @@ export default function InvoiceTable({ invoices, onView, showCreatedBy }) {
                 </td>
 
                 <td className="px-6 py-4">
-                  Rs. {invoice.grandTotal?.toLocaleString() ?? 0}
+                  {formatCurrency(invoice.grandTotal)}
                 </td>
 
                 <td className="px-6 py-4">
-                  <span
-                    className={`rounded-full px-3 py-1 text-xs font-medium ${
-                      invoice.status === "Paid"
-                        ? "bg-green-100 text-green-700"
-                        : invoice.status === "Cancelled"
-                          ? "bg-red-100 text-red-700"
-                          : "bg-yellow-100 text-yellow-700"
-                    }`}
-                  >
-                    {invoice.status}
-                  </span>
+                  <StatusBadge status={invoice.status} />
                 </td>
 
                 <td className="px-6 py-4 text-gray-600">
-                  {new Date(invoice.createdAt).toLocaleDateString()}
+                  {formatDate(invoice.createdAt)}
                 </td>
 
                 {showCreatedBy && (

@@ -1,4 +1,5 @@
 import { Pencil, Trash2 } from "lucide-react";
+import { formatCurrency } from "../../lib/formatters";
 
 export default function ProductsTable({
   products,
@@ -50,7 +51,7 @@ export default function ProductsTable({
                 {product.supplier?.name || "-"}
               </td>
 
-              <td className="px-6 py-4">{product.price}</td>
+              <td className="px-6 py-4">{formatCurrency(product.price)}</td>
 
               <td className="px-6 py-4">{product.quantity}</td>
               {canManage && (

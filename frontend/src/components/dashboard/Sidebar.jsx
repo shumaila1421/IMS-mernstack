@@ -48,16 +48,20 @@ const links = [
     roles: ["admin"],
     end: true,
   },
+  {
+    to: "/dashboard/settings",
+    label: "Settings",
+    roles: ["admin", "manager", "staff"],
+    end: true,
+  },
 ];
 
 export default function Sidebar() {
   const navigate = useNavigate();
-  const { user, setUser } = useContext(UserStore);
+  const { user, logout } = useContext(UserStore);
 
   function handleLogout() {
-    setUser(null);
-    localStorage.removeItem("user");
-    localStorage.removeItem("token");
+    logout();
     navigate("/login", { replace: true });
   }
 

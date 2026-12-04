@@ -1,44 +1,40 @@
-import { useEffect, useState, useContext } from "react";
+import { useContext, useState } from "react";
 import { UserStore } from "../../context/UserContext";
-import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import {
   getProducts,
   updateProduct,
   deleteProduct,
 } from "../../services/product.service";
+import useFetch from "../../hooks/useFetch";
 import ProductsTable from "../../components/products/ProductsTable";
 import ProductForm from "../../components/products/ProductForm";
+import AddProductModal from "../../components/products/AddProductModal";
 import ConfirmModal from "../../components/ui/ConfirmModal";
 import BackToDashboard from "../../components/ui/BackToDashboard";
+import Modal from "../../components/ui/Modal";
+import Loading from "../../components/ui/Loading";
+import ErrorMessage from "../../components/ui/ErrorMessage";
+import PageHeader from "../../components/ui/PageHeader";
 
 export default function Product() {
-  const [products, setProducts] = useState([]);
+  const {
+    data: products,
+    setData: setProducts,
+    loading,
+    error,
+    refetch,
+  } = useFetch(getProducts, {
+    key: "products",
+    errorMessage: "Products couldn't load",
+  });
+
+  const [showAdd, setShowAdd] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
   const [savingEdit, setSavingEdit] = useState(false);
   const [productToDelete, setProductToDelete] = useState(null);
 
-  const navigate = useNavigate();
-  const { user } = useContext(UserStore);
-  const canManage = user?.role === "admin" || user?.role === "manager";
-
-  useEffect(() => {
-    async function fetchProducts() {
-      try {
-        const res = await getProducts();
-        console.log("Products response:", res);
-        setProducts(res.products);
-      } catch (error) {
-        setError(error.response?.data?.message || "Products couldn't load");
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    fetchProducts();
-  }, []);
+  const { canManage } = useContext(UserStore);
 
   async function handleUpdate(productData) {
     try {
@@ -82,28 +78,29 @@ export default function Product() {
     }
   }
 
+  // Naya product bana to list dobara mangwao (category/supplier ke naam ke liye)
+  function handleCreated() {
+    setShowAdd(false);
+    refetch();
+  }
+
   if (loading) {
-    return <p>Loading products...</p>;
+    return <Loading text="Loading products..." />;
   }
 
   if (error) {
-    return <p>{error}</p>;
+    return <ErrorMessage message={error} />;
   }
 
   return (
     <div className="p-6">
       <BackToDashboard />
-      <div className="mb-6 flex items-center justify-between">
-        <h2 className="text-2xl font-semibold">Products</h2>
-        {canManage && (
-          <button
-            onClick={() => navigate("/dashboard/add-products")}
-            className="rounded-lg bg-green-700 px-4 py-2 text-white hover:bg-green-800"
-          >
-            Add Product
-          </button>
-        )}
-      </div>
+
+      <PageHeader
+        title="Products"
+        actionText={canManage ? "Add Product" : null}
+        onAction={() => setShowAdd(true)}
+      />
 
       <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white">
         <ProductsTable
@@ -118,31 +115,24 @@ export default function Product() {
         />
       </div>
 
+      {showAdd && (
+        <AddProductModal
+          onClose={() => setShowAdd(false)}
+          onCreated={handleCreated}
+        />
+      )}
+
       {editingProduct && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
-          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl bg-white p-6 shadow-xl">
-            <div className="mb-6 flex items-center justify-between">
-              <h2 className="text-xl font-semibold">Edit Product</h2>
-
-              <button
-                type="button"
-                onClick={() => setEditingProduct(null)}
-                className="text-2xl text-gray-500 hover:text-gray-800"
-              >
-                &times;
-              </button>
-            </div>
-
-            <ProductForm
-              key={editingProduct._id}
-              initialData={editingProduct}
-              isEditing={true}
-              onSubmit={handleUpdate}
-              loading={savingEdit}
-              onCancel={() => setEditingProduct(null)}
-            />
-          </div>
-        </div>
+        <Modal title="Edit Product" onClose={() => setEditingProduct(null)}>
+          <ProductForm
+            key={editingProduct._id}
+            initialData={editingProduct}
+            isEditing={true}
+            onSubmit={handleUpdate}
+            loading={savingEdit}
+            onCancel={() => setEditingProduct(null)}
+          />
+        </Modal>
       )}
 
       <ConfirmModal

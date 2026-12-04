@@ -1,38 +1,31 @@
-import { useContext, useEffect, useState } from "react";
+import { useContext, useState } from "react";
 import toast from "react-hot-toast";
 import { UserStore } from "../../context/UserContext";
 import { getUsers, updateUserRole } from "../../services/user.service";
+import useFetch from "../../hooks/useFetch";
+import { ROLE_LIST, ROLE_BADGE_STYLES } from "../../lib/constants";
+import { formatDate } from "../../lib/formatters";
 import ConfirmModal from "../../components/ui/ConfirmModal";
-
-const ROLES = ["admin", "manager", "staff"];
-
-const roleBadge = {
-  admin: "bg-purple-100 text-purple-700",
-  manager: "bg-blue-100 text-blue-700",
-  staff: "bg-gray-100 text-gray-700",
-};
+import AddUserModal from "../../components/users/AddUserModal";
+import Loading from "../../components/ui/Loading";
+import ErrorMessage from "../../components/ui/ErrorMessage";
+import PageHeader from "../../components/ui/PageHeader";
 
 export default function Users() {
-  const [users, setUsers] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const {
+    data: users,
+    setData: setUsers,
+    loading,
+    error,
+  } = useFetch(getUsers, {
+    key: "users",
+    errorMessage: "Users couldn't load",
+  });
+
   const [pendingChange, setPendingChange] = useState(null);
+  const [showAddUser, setShowAddUser] = useState(false);
 
   const { user: currentUser } = useContext(UserStore);
-
-  useEffect(() => {
-    async function fetchUsers() {
-      try {
-        const res = await getUsers();
-        setUsers(res.users);
-      } catch (error) {
-        toast.error(error.response?.data?.message || "Users couldn't load");
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    fetchUsers();
-  }, []);
 
   async function handleConfirm() {
     const { target, role } = pendingChange;
@@ -51,18 +44,27 @@ export default function Users() {
     }
   }
 
+  function handleCreated(newUser) {
+    setUsers((current) => [newUser, ...current]);
+    setShowAddUser(false);
+  }
+
   if (loading) {
-    return <p>Loading users...</p>;
+    return <Loading text="Loading users..." />;
+  }
+
+  if (error) {
+    return <ErrorMessage message={error} />;
   }
 
   return (
     <div className="p-6">
-      <div className="mb-6">
-        <h2 className="text-2xl font-semibold">Users</h2>
-        <p className="mt-1 text-sm text-gray-500">
-          Manage who can do what. New signups start as Staff.
-        </p>
-      </div>
+      <PageHeader
+        title="Users"
+        description="Add users and manage who can do what. Public signups start as Staff."
+        actionText="Add User"
+        onAction={() => setShowAddUser(true)}
+      />
 
       <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white">
         <table className="w-full text-left text-sm">
@@ -96,7 +98,7 @@ export default function Users() {
                   <td className="px-6 py-4">
                     {isYou ? (
                       <span
-                        className={`rounded-full px-3 py-1 text-xs font-medium capitalize ${roleBadge[user.role]}`}
+                        className={`rounded-full px-3 py-1 text-xs font-medium capitalize ${ROLE_BADGE_STYLES[user.role]}`}
                       >
                         {user.role}
                       </span>
@@ -111,7 +113,7 @@ export default function Users() {
                         }
                         className="rounded-lg border border-gray-300 px-3 py-1.5 capitalize outline-none focus:border-green-700"
                       >
-                        {ROLES.map((role) => (
+                        {ROLE_LIST.map((role) => (
                           <option key={role} value={role}>
                             {role}
                           </option>
@@ -121,7 +123,7 @@ export default function Users() {
                   </td>
 
                   <td className="px-6 py-4 text-gray-600">
-                    {new Date(user.createdAt).toLocaleDateString()}
+                    {formatDate(user.createdAt)}
                   </td>
                 </tr>
               );
@@ -129,6 +131,13 @@ export default function Users() {
           </tbody>
         </table>
       </div>
+
+      {showAddUser && (
+        <AddUserModal
+          onClose={() => setShowAddUser(false)}
+          onCreated={handleCreated}
+        />
+      )}
 
       <ConfirmModal
         isOpen={Boolean(pendingChange)}

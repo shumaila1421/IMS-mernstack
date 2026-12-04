@@ -19,6 +19,7 @@ const getDashboardStats = async function (req, res) {
       dailySales,
       statusTotals,
       recentInvoices,
+      topSelling,
     ] = await Promise.all([
       Product.aggregate([
         {
@@ -75,6 +76,28 @@ const getDashboardStats = async function (req, res) {
         .populate("customer", "name")
         .sort({ createdAt: -1 })
         .limit(5),
+
+      // Pichle 30 din ke sab se zyada bikne wale products
+      Invoice.aggregate([
+        {
+          $match: {
+            status: { $ne: "Cancelled" },
+            createdAt: { $gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) },
+          },
+        },
+        { $unwind: "$items" },
+        {
+          $group: {
+            _id: "$items.product",
+            name: { $first: "$items.name" },
+            sku: { $first: "$items.sku" },
+            unitsSold: { $sum: "$items.quantity" },
+            revenue: { $sum: "$items.total" },
+          },
+        },
+        { $sort: { unitsSold: -1 } },
+        { $limit: 5 },
+      ]),
     ]);
 
     const summary = totals[0] || { totalProducts: 0, totalStockValue: 0 };
@@ -113,6 +136,7 @@ const getDashboardStats = async function (req, res) {
         last7Days,
       },
       recentInvoices,
+      topSelling,
     });
   } catch (error) {
     console.log(error);

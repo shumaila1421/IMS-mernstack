@@ -1,3 +1,6 @@
+import { formatCurrency } from "../../lib/formatters";
+import StatusBadge from "../ui/StatusBadge";
+
 export default function RecentInvoices({ invoices }) {
   return (
     <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
@@ -33,21 +36,11 @@ export default function RecentInvoices({ invoices }) {
                   </td>
 
                   <td className="whitespace-nowrap px-6 py-4 font-medium text-slate-900">
-                    PKR {Number(invoice.grandTotal).toLocaleString("en-PK")}
+                    {formatCurrency(invoice.grandTotal)}
                   </td>
 
                   <td className="whitespace-nowrap px-6 py-4">
-                    <span
-                      className={`rounded-full px-3 py-1 text-xs font-medium ${
-                        invoice.status === "Paid"
-                          ? "bg-green-100 text-green-700"
-                          : invoice.status === "Cancelled"
-                            ? "bg-red-100 text-red-700"
-                            : "bg-yellow-100 text-yellow-700"
-                      }`}
-                    >
-                      {invoice.status}
-                    </span>
+                    <StatusBadge status={invoice.status} />
                   </td>
                 </tr>
               ))}

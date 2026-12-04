@@ -1,7 +1,9 @@
 import StatCard from "../../components/StatCard";
-import { useEffect, useState } from "react";
 import { getDashboardStats } from "../../services/dashboard.service";
-import toast from "react-hot-toast";
+import useFetch from "../../hooks/useFetch";
+import { formatCurrency } from "../../lib/formatters";
+import Loading from "../../components/ui/Loading";
+import ErrorMessage from "../../components/ui/ErrorMessage";
 import {
   Package,
   Wallet,
@@ -16,47 +18,25 @@ import RecentProducts from "../../components/dashboard/RecentProducts";
 import SalesChart from "../../components/dashboard/SalesChart";
 import LowStockProducts from "../../components/dashboard/LowStockProducts";
 import RecentInvoices from "../../components/dashboard/RecentInvoices";
-
-function pkr(amount) {
-  return `PKR ${Number(amount || 0).toLocaleString("en-PK")}`;
-}
+import TopSellingProducts from "../../components/dashboard/TopSellingProducts";
 
 export default function Overview() {
-  const [stats, setStats] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
-
-  useEffect(() => {
-    async function fetchStats() {
-      try {
-        const data = await getDashboardStats();
-        setStats(data);
-      } catch (error) {
-        toast.error(
-          error.response?.data?.message ||
-            "Failed to load dashboard statistics. Please try again.",
-        );
-        setError(true);
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    fetchStats();
-  }, []);
+  // Yahan data list nahi balkay ek object hai, is liye initialData null aur key nahi di
+  const {
+    data: stats,
+    loading,
+    error,
+  } = useFetch(getDashboardStats, {
+    initialData: null,
+    errorMessage: "Failed to load dashboard statistics. Please try again.",
+  });
 
   if (loading) {
-    return (
-      <div className="bg-slate-50 p-6 text-slate-500">Loading dashboard...</div>
-    );
+    return <Loading text="Loading dashboard..." />;
   }
 
   if (error) {
-    return (
-      <div className="m-6 rounded-xl border border-slate-200 bg-white p-5 text-slate-600">
-        Failed to load dashboard statistics.
-      </div>
-    );
+    return <ErrorMessage message={error} />;
   }
 
   const sales = stats.sales;
@@ -77,19 +57,19 @@ export default function Overview() {
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
           title="Today's Sales"
-          value={pkr(sales.todaySales)}
+          value={formatCurrency(sales.todaySales)}
           icon={TrendingUp}
         />
 
         <StatCard
           title="Revenue (Paid)"
-          value={pkr(sales.totalRevenue)}
+          value={formatCurrency(sales.totalRevenue)}
           icon={Banknote}
         />
 
         <StatCard
           title={`Pending Payments (${sales.pendingCount})`}
-          value={pkr(sales.pendingAmount)}
+          value={formatCurrency(sales.pendingAmount)}
           icon={Clock}
           iconColor="text-amber-600"
         />
@@ -111,7 +91,7 @@ export default function Overview() {
 
         <StatCard
           title="Total Stock Value"
-          value={pkr(stats.totalStockValue)}
+          value={formatCurrency(stats.totalStockValue)}
           icon={Wallet}
         />
 
@@ -139,12 +119,17 @@ export default function Overview() {
         />
       </div>
 
-      {/* Recent invoices aur recent products */}
+      {/* Top selling aur recent products */}
       <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <RecentInvoices invoices={stats.recentInvoices} />
+        <TopSellingProducts products={stats.topSelling} />
         <div className="[&>div]:mt-0">
           <RecentProducts products={stats.recentProducts} />
         </div>
+      </div>
+
+      {/* Recent invoices */}
+      <div className="mt-8">
+        <RecentInvoices invoices={stats.recentInvoices} />
       </div>
     </div>
   );

@@ -24,3 +24,18 @@ export async function updateUserRole(id, role) {
   const res = await api.patch(`/auth/users/${id}/role`, { role });
   return res.data;
 }
+
+export async function updateProfile(data) {
+  const res = await api.patch("/auth/me", data);
+  return res.data;
+}
+
+export async function changePassword(data) {
+  const res = await api.patch("/auth/change-password", data);
+  return res.data;
+}
+
+export async function createUser(data) {
+  const res = await api.post("/auth/users", data);
+  return res.data;
+}

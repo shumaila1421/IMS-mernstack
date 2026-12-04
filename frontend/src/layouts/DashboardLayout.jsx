@@ -6,7 +6,7 @@ import { UserStore } from "../context/UserContext";
 import { getMe } from "../services/user.service";
 
 export default function DashboardLayout() {
-  const { setUser } = useContext(UserStore);
+  const { updateUser } = useContext(UserStore);
 
   // Dashboard khulte hi taaza maloomat (role samet) le aao
   useEffect(() => {
@@ -14,15 +14,14 @@ export default function DashboardLayout() {
       try {
         const res = await getMe();
 
-        setUser(res.user);
-        localStorage.setItem("user", JSON.stringify(res.user));
+        updateUser(res.user);
       } catch (error) {
         console.log(error);
       }
     }
 
     refreshUser();
-  }, [setUser]);
+  }, [updateUser]);
 
   return (
     <div className="flex min-h-screen bg-slate-50">

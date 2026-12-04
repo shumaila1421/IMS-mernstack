@@ -1,16 +1,11 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { createCustomer } from "../../services/customer.service";
 import CustomerForm from "./CustomerForm";
+import Modal from "../ui/Modal";
 
-export default function AddCustomerModal() {
-  const navigate = useNavigate();
+export default function AddCustomerModal({ onClose, onCreated }) {
   const [loading, setLoading] = useState(false);
-
-  function handleClose() {
-    navigate("/dashboard/customers");
-  }
 
   async function handleSubmit(customer) {
     try {
@@ -19,7 +14,7 @@ export default function AddCustomerModal() {
       await createCustomer(customer);
 
       toast.success("Customer added successfully!");
-      navigate("/dashboard/customers");
+      onCreated();
     } catch (error) {
       toast.error(error.response?.data?.message || "Failed to add customer");
     } finally {
@@ -28,26 +23,12 @@ export default function AddCustomerModal() {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
-      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl bg-white p-6 shadow-xl">
-        <div className="mb-6 flex items-center justify-between">
-          <h2 className="text-xl font-semibold">Add Customer</h2>
-
-          <button
-            type="button"
-            onClick={handleClose}
-            className="text-2xl text-gray-500 hover:text-gray-800"
-          >
-            &times;
-          </button>
-        </div>
-
-        <CustomerForm
-          onSubmit={handleSubmit}
-          loading={loading}
-          onCancel={handleClose}
-        />
-      </div>
-    </div>
+    <Modal title="Add Customer" onClose={onClose}>
+      <CustomerForm
+        onSubmit={handleSubmit}
+        loading={loading}
+        onCancel={onClose}
+      />
+    </Modal>
   );
 }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { getCustomers } from "../../services/customer.service";
 import { getProducts } from "../../services/product.service";
+import { formatCurrency } from "../../lib/formatters";
 
 export default function InvoiceForm({ onSubmit, loading, onCancel }) {
   const [customers, setCustomers] = useState([]);
@@ -160,10 +161,10 @@ export default function InvoiceForm({ onSubmit, loading, onCancel }) {
 
               <div className="sm:col-span-2 flex items-center justify-between">
                 <span className="text-sm text-gray-600">
-                  Subtotal: Rs.{" "}
-                  {(
-                    (selectedProduct?.price || 0) * Number(item.quantity || 0)
-                  ).toLocaleString()}
+                  Subtotal:{" "}
+                  {formatCurrency(
+                    (selectedProduct?.price || 0) * Number(item.quantity || 0),
+                  )}
                 </span>
 
                 {items.length > 1 && (
@@ -183,7 +184,7 @@ export default function InvoiceForm({ onSubmit, loading, onCancel }) {
 
       <div className="rounded-lg bg-gray-50 p-4 text-right">
         <p className="text-lg font-bold">
-          Grand Total: Rs. {grandTotal.toLocaleString()}
+          Grand Total: {formatCurrency(grandTotal)}
         </p>
       </div>
 

@@ -1,41 +1,39 @@
-import { useContext, useEffect, useState } from "react";
+import { useContext, useState } from "react";
 import toast from "react-hot-toast";
-import { useNavigate } from "react-router-dom";
 import { UserStore } from "../../context/UserContext";
 import {
   getInvoices,
   updateInvoiceStatus,
 } from "../../services/invoice.service";
+import useFetch from "../../hooks/useFetch";
+import { INVOICE_STATUS } from "../../lib/constants";
 import InvoiceTable from "../../components/invoices/InvoiceTable";
 import InvoiceViewModal from "../../components/invoices/InvoiceViewModal";
+import AddInvoiceModal from "../../components/invoices/AddInvoiceModal";
 import BackToDashboard from "../../components/ui/BackToDashboard";
 import ConfirmModal from "../../components/ui/ConfirmModal";
+import Loading from "../../components/ui/Loading";
+import ErrorMessage from "../../components/ui/ErrorMessage";
+import PageHeader from "../../components/ui/PageHeader";
 
 export default function Invoice() {
-  const [invoices, setInvoices] = useState([]);
+  const {
+    data: invoices,
+    setData: setInvoices,
+    loading,
+    error,
+    refetch,
+  } = useFetch(getInvoices, {
+    key: "invoices",
+    errorMessage: "Invoices couldn't load",
+  });
+
+  const [showAdd, setShowAdd] = useState(false);
   const [selectedInvoice, setSelectedInvoice] = useState(null);
   const [invoiceToCancel, setInvoiceToCancel] = useState(null);
   const [updating, setUpdating] = useState(false);
-  const [loading, setLoading] = useState(true);
 
-  const navigate = useNavigate();
-  const { user } = useContext(UserStore);
-  const canManage = user?.role === "admin" || user?.role === "manager";
-
-  useEffect(() => {
-    async function fetchInvoices() {
-      try {
-        const res = await getInvoices();
-        setInvoices(res.invoices || []);
-      } catch (error) {
-        toast.error(error.response?.data?.message || "Invoices couldn't load");
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    fetchInvoices();
-  }, []);
+  const { canManage } = useContext(UserStore);
 
   async function changeStatus(invoice, status) {
     try {
@@ -51,7 +49,7 @@ export default function Invoice() {
       setSelectedInvoice(res.invoice);
 
       toast.success(
-        status === "Paid"
+        status === INVOICE_STATUS.PAID
           ? "Invoice marked as paid!"
           : "Invoice cancelled. Stock has been returned.",
       );
@@ -67,29 +65,33 @@ export default function Invoice() {
     setInvoiceToCancel(null);
 
     if (invoice) {
-      await changeStatus(invoice, "Cancelled");
+      await changeStatus(invoice, INVOICE_STATUS.CANCELLED);
     }
   }
 
+  // Naya invoice bana to list dobara mangwao (customer/items populate ke saath)
+  function handleCreated() {
+    setShowAdd(false);
+    refetch();
+  }
+
   if (loading) {
-    return <p>Loading invoices...</p>;
+    return <Loading text="Loading invoices..." />;
+  }
+
+  if (error) {
+    return <ErrorMessage message={error} />;
   }
 
   return (
     <div className="p-6">
       <BackToDashboard />
 
-      <div className="mb-6 flex items-center justify-between">
-        <h2 className="text-2xl font-semibold">Invoices</h2>
-
-        <button
-          type="button"
-          onClick={() => navigate("/dashboard/add-invoices")}
-          className="rounded-lg bg-green-700 px-4 py-2 text-white hover:bg-green-800"
-        >
-          Add Invoice
-        </button>
-      </div>
+      <PageHeader
+        title="Invoices"
+        actionText="Add Invoice"
+        onAction={() => setShowAdd(true)}
+      />
 
       <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white">
         <InvoiceTable
@@ -99,13 +101,20 @@ export default function Invoice() {
         />
       </div>
 
+      {showAdd && (
+        <AddInvoiceModal
+          onClose={() => setShowAdd(false)}
+          onCreated={handleCreated}
+        />
+      )}
+
       {selectedInvoice && (
         <InvoiceViewModal
           invoice={selectedInvoice}
           canManage={canManage}
           updating={updating}
           onClose={() => setSelectedInvoice(null)}
-          onMarkPaid={() => changeStatus(selectedInvoice, "Paid")}
+          onMarkPaid={() => changeStatus(selectedInvoice, INVOICE_STATUS.PAID)}
           onCancelInvoice={() => setInvoiceToCancel(selectedInvoice)}
         />
       )}

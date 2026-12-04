@@ -1,8 +1,5 @@
 import { createPortal } from "react-dom";
-
-function money(amount) {
-  return "Rs. " + Number(amount || 0).toLocaleString();
-}
+import { formatCurrency, formatDate } from "../../lib/formatters";
 
 export default function InvoicePrint({ invoice }) {
   const customerName = invoice.customer?.name || invoice.customerName || "N/A";
@@ -17,7 +14,7 @@ export default function InvoicePrint({ invoice }) {
 
         <div className="text-right text-sm">
           <p className="font-semibold">{invoice.invoiceNumber}</p>
-          <p>Date: {new Date(invoice.createdAt).toLocaleDateString()}</p>
+          <p>Date: {formatDate(invoice.createdAt)}</p>
           <p>Status: {invoice.status}</p>
         </div>
       </div>
@@ -48,15 +45,15 @@ export default function InvoicePrint({ invoice }) {
                 {item.product?.name || item.name || "N/A"}
               </td>
               <td className="py-2">{item.quantity}</td>
-              <td className="py-2">{money(item.price)}</td>
-              <td className="py-2 text-right">{money(item.total)}</td>
+              <td className="py-2">{formatCurrency(item.price)}</td>
+              <td className="py-2 text-right">{formatCurrency(item.total)}</td>
             </tr>
           ))}
         </tbody>
       </table>
 
       <p className="mt-6 text-right text-xl font-bold">
-        Grand Total: {money(invoice.grandTotal)}
+        Grand Total: {formatCurrency(invoice.grandTotal)}
       </p>
 
       <p className="mt-16 text-center text-sm text-gray-600">

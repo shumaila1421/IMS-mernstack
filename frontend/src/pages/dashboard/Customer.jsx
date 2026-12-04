@@ -1,44 +1,40 @@
-import { useEffect, useState, useContext } from "react";
+import { useContext, useState } from "react";
 import { UserStore } from "../../context/UserContext";
-import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import {
   getCustomers,
   updateCustomer,
   deleteCustomer,
 } from "../../services/customer.service";
+import useFetch from "../../hooks/useFetch";
 import CustomersTable from "../../components/customers/CustomersTable";
 import CustomerForm from "../../components/customers/CustomerForm";
+import AddCustomerModal from "../../components/customers/AddCustomerModal";
 import ConfirmModal from "../../components/ui/ConfirmModal";
 import BackToDashboard from "../../components/ui/BackToDashboard";
+import Modal from "../../components/ui/Modal";
+import Loading from "../../components/ui/Loading";
+import ErrorMessage from "../../components/ui/ErrorMessage";
+import PageHeader from "../../components/ui/PageHeader";
 
 export default function Customer() {
-  const [customers, setCustomers] = useState([]);
+  const {
+    data: customers,
+    setData: setCustomers,
+    loading,
+    error,
+    refetch,
+  } = useFetch(getCustomers, {
+    key: "customers",
+    errorMessage: "Customers couldn't load",
+  });
+
+  const [showAdd, setShowAdd] = useState(false);
   const [editingCustomer, setEditingCustomer] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
   const [savingEdit, setSavingEdit] = useState(false);
   const [customerToDelete, setCustomerToDelete] = useState(null);
 
-  const navigate = useNavigate();
-  const { user } = useContext(UserStore);
-  const canManage = user?.role === "admin" || user?.role === "manager";
-
-  useEffect(() => {
-    async function fetchCustomers() {
-      try {
-        const res = await getCustomers();
-        console.log("Customers response:", res);
-        setCustomers(res.customers);
-      } catch (error) {
-        setError(error.response?.data?.message || "Customers couldn't load");
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    fetchCustomers();
-  }, []);
+  const { canManage } = useContext(UserStore);
 
   async function handleUpdate(customerData) {
     try {
@@ -82,28 +78,28 @@ export default function Customer() {
     }
   }
 
+  function handleCreated() {
+    setShowAdd(false);
+    refetch();
+  }
+
   if (loading) {
-    return <p>Loading customers...</p>;
+    return <Loading text="Loading customers..." />;
   }
 
   if (error) {
-    return <p>{error}</p>;
+    return <ErrorMessage message={error} />;
   }
 
   return (
     <div className="p-6">
       <BackToDashboard />
 
-      <div className="mb-6 flex items-center justify-between">
-        <h2 className="text-2xl font-semibold">Customers</h2>
-
-        <button
-          onClick={() => navigate("/dashboard/add-customers")}
-          className="rounded-lg bg-green-700 px-4 py-2 text-white hover:bg-green-800"
-        >
-          Add Customer
-        </button>
-      </div>
+      <PageHeader
+        title="Customers"
+        actionText="Add Customer"
+        onAction={() => setShowAdd(true)}
+      />
 
       <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white">
         <CustomersTable
@@ -118,31 +114,24 @@ export default function Customer() {
         />
       </div>
 
+      {showAdd && (
+        <AddCustomerModal
+          onClose={() => setShowAdd(false)}
+          onCreated={handleCreated}
+        />
+      )}
+
       {editingCustomer && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
-          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl bg-white p-6 shadow-xl">
-            <div className="mb-6 flex items-center justify-between">
-              <h2 className="text-xl font-semibold">Edit Customer</h2>
-
-              <button
-                type="button"
-                onClick={() => setEditingCustomer(null)}
-                className="text-2xl text-gray-500 hover:text-gray-800"
-              >
-                &times;
-              </button>
-            </div>
-
-            <CustomerForm
-              key={editingCustomer._id}
-              initialData={editingCustomer}
-              isEditing={true}
-              onSubmit={handleUpdate}
-              loading={savingEdit}
-              onCancel={() => setEditingCustomer(null)}
-            />
-          </div>
-        </div>
+        <Modal title="Edit Customer" onClose={() => setEditingCustomer(null)}>
+          <CustomerForm
+            key={editingCustomer._id}
+            initialData={editingCustomer}
+            isEditing={true}
+            onSubmit={handleUpdate}
+            loading={savingEdit}
+            onCancel={() => setEditingCustomer(null)}
+          />
+        </Modal>
       )}
 
       <ConfirmModal

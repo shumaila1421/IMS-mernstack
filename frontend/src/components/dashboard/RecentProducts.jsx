@@ -1,3 +1,5 @@
+import { formatCurrency } from "../../lib/formatters";
+
 export default function RecentProducts({ products }) {
   return (
     <div className="mt-8 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
@@ -31,7 +33,7 @@ export default function RecentProducts({ products }) {
                   </td>
 
                   <td className="whitespace-nowrap px-6 py-4 text-slate-600">
-                    PKR {Number(product.price).toLocaleString("en-PK")}
+                    {formatCurrency(product.price)}
                   </td>
 
                   <td className="whitespace-nowrap px-6 py-4 text-slate-600">
@@ -39,10 +41,9 @@ export default function RecentProducts({ products }) {
                   </td>
 
                   <td className="whitespace-nowrap px-6 py-4 font-medium text-slate-900">
-                    PKR{" "}
-                    {(
-                      Number(product.price) * Number(product.quantity)
-                    ).toLocaleString("en-PK")}
+                    {formatCurrency(
+                      Number(product.price) * Number(product.quantity),
+                    )}
                   </td>
                 </tr>
               ))}
