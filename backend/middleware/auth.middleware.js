@@ -23,7 +23,6 @@ async function authMiddleware(req, res, next) {
   }
 
   try {
-    // Role token se nahi, database se (taake role badalna foran lagu ho)
     const user = await User.findById(decoded._id).select("name email role");
 
     if (!user) {

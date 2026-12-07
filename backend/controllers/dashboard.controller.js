@@ -77,12 +77,13 @@ const getDashboardStats = async function (req, res) {
         .sort({ createdAt: -1 })
         .limit(5),
 
-      // Pichle 30 din ke sab se zyada bikne wale products
       Invoice.aggregate([
         {
           $match: {
             status: { $ne: "Cancelled" },
-            createdAt: { $gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) },
+            createdAt: {
+              $gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000),
+            },
           },
         },
         { $unwind: "$items" },
