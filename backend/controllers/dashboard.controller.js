@@ -93,6 +93,7 @@ const getDashboardStats = async function (req, res) {
       Invoice.aggregate([
         {
           $match: {
+            // documents ko kisi condition ke basis par filter karna
             status: { $ne: "Cancelled" },
             createdAt: {
               $gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000),
