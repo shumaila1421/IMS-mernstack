@@ -4,7 +4,8 @@ const StockMovement = require("../models/stockMovement.model");
 
 const createProduct = async function (req, res, next) {
   try {
-    const { name, sku, description, price, quantity, category, supplier } = req.body;
+    const { name, sku, description, price, quantity, category, supplier } =
+      req.body;
 
     const product = await Product.create({
       name,
@@ -65,7 +66,6 @@ const getProducts = async function (req, res, next) {
 
 const updateProduct = async function (req, res, next) {
   try {
-    // Sirf allowed fields update honge; client createdAt/_id waghera nahi badal sakta.
     const allowedFields = [
       "name",
       "sku",

@@ -5,7 +5,6 @@ function allowRoles(...roles) {
         message: "You don't have permission to do this",
       });
     }
-
     next();
   };
 }

@@ -30,7 +30,6 @@ const createInvoice = async (req, res, next) => {
       });
     }
 
-    // Validate invoice payment status
     if (!["Pending", "Paid"].includes(status)) {
       return res.status(400).json({
         message: "Status must be Pending or Paid",
@@ -45,7 +44,6 @@ const createInvoice = async (req, res, next) => {
       });
     }
 
-    // Combine duplicate product rows
     const merged = new Map();
 
     for (const item of items) {
@@ -110,7 +108,6 @@ const createInvoice = async (req, res, next) => {
       });
     }
 
-    // Create invoice with selected status
     savedInvoice = await Invoice.create({
       invoiceNumber: `INV-${randomUUID().toUpperCase()}`,
       customer: customerDoc._id,
